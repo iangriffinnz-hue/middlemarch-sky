@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en-NZ"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Night sky brightness at Middlemarch, Otago, New Zealand"><title>Middlemarch sky brightness</title><style>
+:root{--bg:#0b0f15;--ink:#edf0f2;--dim:#98a4b0;--rule:#2a333e;--line:#f1d58c;--moon:#efe6cf;--mare:#c9bea3;--shade:#1b222b;
+--s0:#5a80a6;--s1:#416089;--s2:#2d4569;--s3:#1c2c47;--s4:#05070a;--warn:#fbb315}
+.red{--bg:#000;--ink:#f00000;--dim:#b00000;--rule:#3c0000;--line:#ff0000;--moon:#d00000;--mare:#9a0000;--shade:#240000;
+--s0:#6e0000;--s1:#4e0000;--s2:#360000;--s3:#210000;--s4:#050000;--warn:#ff0000}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI","Noto Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:22px 24px 32px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+h1{font-size:24px;font-weight:600;margin:0;line-height:1.2}
+button{background:none;color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--dim)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--line);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(280px,1fr) minmax(240px,.9fr);gap:28px 40px;margin:26px 0 24px;align-items:center}
+#now{font-size:92px;font-weight:500;line-height:1;letter-spacing:-.02em}#now.txt{font-size:38px;letter-spacing:0;line-height:1.15}#scale{color:var(--dim);font-size:14px;margin-top:8px}#about{color:var(--dim);max-width:46em;margin-top:28px;border-top:1px solid var(--rule)}#about h2{color:var(--ink);font-size:18px;font-weight:600;margin:20px 0 4px}#about p{margin:0 0 10px}
+#unit{color:var(--dim);font-size:18px}
+#sub{color:var(--dim);margin-top:8px}#sub.warn{color:var(--warn)}
+.moon{display:flex;gap:20px;align-items:center}#moon{width:128px;height:128px;flex:none}
+.moon b{display:block;font-size:20px;font-weight:600}.moon div{color:var(--dim)}.moon b{color:var(--ink)}
+dl{margin:0;display:grid;grid-template-columns:auto auto;gap:7px 18px;justify-content:start}dt{color:var(--dim)}dd{margin:0}
+.bar{justify-content:space-between;margin-bottom:10px}label{color:var(--dim)}input{appearance:none;width:16px;height:16px;margin:0 4px 0 0;vertical-align:-3px;border:1px solid var(--dim);border-radius:3px;cursor:pointer}input:checked{background:var(--line);box-shadow:inset 0 0 0 3px var(--bg)}
+#box{position:relative;height:min(54vh,480px);min-height:320px}
+#svg{display:block;width:100%;height:100%;touch-action:pan-y}#svg text{fill:var(--dim);font-size:13px}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--dim);border-radius:4px;padding:6px 10px;font-size:14px;display:none;white-space:nowrap}
+#key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--dim);font-size:14px;margin-top:8px}#key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid var(--rule)}
+details{margin-top:18px;color:var(--dim)}td,th{text-align:left;padding:4px 22px 4px 0;font-weight:400}a{color:var(--ink)}
+@media(max-width:980px){.top{grid-template-columns:1fr 1fr}.top>:first-child{grid-column:1/-1}}
+@media(max-width:640px){main{padding:16px}.top{grid-template-columns:1fr;gap:22px}#now{font-size:72px}#now.txt{font-size:32px}#moon{width:96px;height:96px}h1{font-size:21px}}
+</style></head><body><main>
+<header><h1>Middlemarch, Otago sky brightness</h1><div class="row"><button id="red" aria-pressed="false">Red light</button><button id="full">Full screen</button></div></header>
+<section class="top"><div><div><span id="now">–</span> <span id="unit">mag/arcsec²</span></div><div id="sub">Loading…</div><div id="scale">Higher is darker. A city sky is about 17 to 18, a pristine one about 22.</div></div>
+<div class="moon"><svg id="moon" viewBox="-52 -52 104 104" role="img"></svg><div id="mt"></div></div><dl id="facts"></dl></section>
+<div class="row bar"><div class="row" id="views"><button data-r="live">Last 3 hours</button><button data-r="night">Tonight</button><button data-r="24">24 hours</button><button data-r="168">7 days</button></div>
+<label><input type="checkbox" id="day"> Show twilight</label></div>
+<div id="box"><svg id="svg" role="img" aria-label="Sky brightness over time"></svg><div id="tip"></div></div>
+<div id="key"><span><i style="background:var(--s0)"></i>Day</span><span><i style="background:var(--s1)"></i>Civil twilight</span><span><i style="background:var(--s2)"></i>Nautical</span><span><i style="background:var(--s3)"></i>Astronomical</span><span><i style="background:var(--s4)"></i>Dark</span><span><i style="background:var(--moon)"></i>Moon above horizon</span></div>
+<details><summary>Latest readings</summary><table id="tab"></table></details>
+<section id="about"><h2>What the number means</h2>
+<p>The meter points at the sky and measures how bright it is, in magnitudes per square arcsecond. Astronomers’ magnitudes run backwards, so a higher number means a darker sky. Each step of 1 is a change in brightness of about 2.5 times.</p>
+<h2>What changes it</h2>
+<p>Moonlight, twilight, cloud, aurora and the Milky Way overhead all affect the reading, as well as artificial light. A low number on one night doesn’t necessarily mean light pollution. The best guide to how dark the site is comes from clear nights with no Moon. In daylight the sky is too bright for the meter to measure.</p>
+<h2>About this site</h2>
+<p>Middlemarch is a small town in inland Otago, New Zealand, about an hour from Dunedin and well away from city lights. The meter is run by Dr Ian Griffin, astronomer and Director of <a href="https://tuhura.nz/">Tūhura Otago Museum</a>, who writes the <a href="https://www.odt.co.nz/tag/sky-watch">Skywatch column</a> in the Otago Daily Times.</p>
+<p>Readings usually reach this page 10 to 15 minutes after they are taken. All times are New Zealand time.</p></section>
+</main><script>
+const LAT=-45.5,LON=170.1,TZ='Pacific/Auckland',$=i=>document.getElementById(i);
+/*ASTRO*/
+const R=Math.PI/180,sn=d=>Math.sin(d*R),cs=d=>Math.cos(d*R),mod=(a,b)=>((a%b)+b)%b;
+function alt(lon,lat,n,t){const e=23.439-4e-7*n,x=cs(lat)*cs(lon),y=cs(e)*cs(lat)*sn(lon)-sn(e)*sn(lat),z=sn(e)*cs(lat)*sn(lon)+cs(e)*sn(lat);
+ const ha=(mod(280.46062+360.98564737*n+LON,360))*R-Math.atan2(y,x);return Math.asin(sn(LAT)*z+cs(LAT)*Math.sqrt(1-z*z)*Math.cos(ha))/R}
+const sunLon=n=>{const g=357.528+.9856003*n;return 280.46+.9856474*n+1.915*sn(g)+.02*sn(2*g)};
+const day=t=>t/86400+2440587.5-2451545;
+const sun=t=>{const n=day(t);return alt(sunLon(n),0,n)};
+function moon(t){const n=day(t),T=n/36525;
+ const lon=218.32+481267.881*T+6.29*sn(135+477198.87*T)-1.27*sn(259.3-413335.36*T)+.66*sn(235.7+890534.22*T)+.21*sn(269.9+954397.74*T)-.19*sn(357.5+35999.05*T)-.11*sn(186.5+966404.03*T);
+ const lat=5.13*sn(93.3+483202.02*T)+.28*sn(228.2+960400.89*T)-.28*sn(318.3+6003.15*T)-.17*sn(217.6-407332.21*T);
+ const par=.9508+.0518*cs(135+477198.87*T)+.0095*cs(259.3-413335.36*T),h=alt(lon,lat,n),el=mod(lon-sunLon(n),360);
+ return{alt:h-par*cs(h),el,k:(1-cs(lat)*cs(el))/2}}
+function runs(a,b,step,f){const o=[];let s=a,v=f(a);for(let t=a+step;t<b+step;t+=step){const q=Math.min(t,b),w=f(q);
+  if(w!==v){let l=q-step,h=q;while(h-l>20){const m=(l+h)/2;f(m)===v?l=m:h=m}o.push([s,h,v]);s=h;v=w}}o.push([s,b,v]);return o}
+const sky=t=>{const a=sun(t);return a>-.833?0:a>-6?1:a>-12?2:a>-18?3:4},up=t=>moon(t).alt>-.58;
+/*END*/
+const fmt=o=>{const f=new Intl.DateTimeFormat('en-NZ',{timeZone:TZ,...o});return t=>f.format(t*1000)};
+const hm=fmt({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),dm=fmt({weekday:'short',day:'numeric',month:'short'}),dd=fmt({weekday:'short',day:'numeric'});
+const pf=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
+function off(t){const p={};for(const q of pf.formatToParts(t*1000))p[q.type]=+q.value;return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)/1000-Math.floor(t)}
+const noon=t=>{const o=off(t);return Math.floor((t+o-43200)/86400)*86400+43200-o};
+let D=null,range=null,P=[],G=null,skew=0,red=false;
+const clock=()=>Date.now()/1000+skew;
+function setRed(v){red=v;document.documentElement.classList.toggle('red',v);$('red').setAttribute('aria-pressed',v);try{localStorage.sqmRed=v?1:''}catch(e){}}
+try{setRed(!!localStorage.sqmRed)}catch(e){}
+const SRC='https://raw.githubusercontent.com/iangriffinnz-hue/middlemarch-sky/data/data.json';let ALL=null;
+async function load(){try{const r=await fetch(SRC,{cache:'no-cache'});if(!r.ok)throw 0;ALL=(await r.json()).points;show()}
+ catch(e){$('sub').className='warn';$('sub').textContent='Cannot load the readings. Retrying…'}}
+const ok=p=>p[1]>0,nextSet=t=>{for(const r of runs(t,t+93600,600,sky))if(r[2]===0&&r[1]<t+93600)return r[1];return t};
+function show(){if(!ALL)return;const now=clock();let n=noon(now);
+ // By day, show the night just finished if it was recorded; otherwise the night to come.
+ if(sky(now)===0){if(now-n<43200)n-=86400;if(!ALL.some(p=>p[0]>=n&&p[0]<n+86400&&ok(p)&&sky(p[0])>1))n+=86400}
+ const night=ALL.filter(p=>p[0]>=n&&p[0]<n+86400);if(!range)range=sky(now)===0||night.some(p=>sky(p[0])>1)?'night':'live';
+ const h=range==='live'?3:+range;D={n0:n,night,points:range==='night'?night:ALL.filter(p=>p[0]>=now-h*3600),latest:ALL[ALL.length-1],gap:1500,stale:45};draw()}
+function age(){if(!D)return;const L=D.latest;if(!L){$('sub').textContent='No readings yet';return}
+ const a=Math.max(0,Math.round(clock()-L[0])),old=a>D.stale*60;$('sub').className=old?'warn':'';
+ const w=a<100?a+' s':a<7200?Math.round(a/60)+' min':Math.round(a/3600)+' h';
+ $('sub').textContent=(old?'⚠ No new reading for '+w:(ok(L)?'Measured ':'Last checked ')+w+' ago')+', meter '+L[2].toFixed(1)+' °C'}
+function drawMoon(){const t=clock(),m=moon(t),e=m.el,wax=e<180,r=46,rx=(r*Math.abs(1-2*m.k)).toFixed(2);
+ const near=(c,w)=>Math.abs(mod(e-c+180,360)-180)<w;
+ const name=near(0,7)?'New Moon':near(90,5)?'First quarter':near(180,7)?'Full Moon':near(270,5)?'Last quarter':e<90?'Waxing crescent':e<180?'Waxing gibbous':e<270?'Waning gibbous':'Waning crescent';
+ // Southern hemisphere: waxing Moon is lit on the left, and the face is south-up (Tycho at top, Crisium at left).
+ const lit=`M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${rx} ${r} 0 0 ${m.k<.5?1:0} 0 ${-r}Z`;
+ const maria=[[-32,-11,6,4.5],[-19,-6,10,9],[-9,-16,9,8],[-28,3,6,8],[15,-18,15,12],[31,-4,8,19],[10,15,9,8],[17,21,7,5],[6,-36,0,0]].map(q=>`<ellipse cx="${q[0]}" cy="${-q[1]}" rx="${q[2]}" ry="${q[3]}"/>`).join('');
+ $('moon').innerHTML=`<defs><clipPath id="lit"><path d="${lit}" ${wax?'':'transform="scale(-1,1)"'}/></clipPath></defs><circle r="${r}" fill="var(--shade)"/><g clip-path="url(#lit)"><circle r="${r}" fill="var(--moon)"/><g fill="var(--mare)">${maria}</g><circle cx="5" cy="-33" r="2.6" fill="var(--bg)" opacity=".28"/></g>`;
+ $('moon').setAttribute('aria-label',name+', '+Math.round(m.k*100)+'% lit');
+ const u=up(t),nx=runs(t,t+93600,600,up);let s=u?'Up now, altitude '+Math.max(0,Math.round(m.alt))+'°':'Below the horizon';
+ const next=nx.length>1?(u?'Sets ':'Rises ')+hm(nx[0][1]):'';$('mt').innerHTML=`<b>${name}</b>${Math.round(m.k*100)}% lit<br>${s}<br>${next}`}
+function facts(){const t=clock(),k=sky(t),h=[];h.push(['Sky now',['Daylight','Civil twilight','Nautical twilight','Astronomical twilight','Astronomically dark'][k]]);
+ const B=D.latest&&D.latest[1];if(k>=3&&B>16)h.push(['Naked-eye limit','about mag '+(7.93-5*Math.log10(10**(4.316-B/5)+1)).toFixed(1)]);
+ let n=noon(t);const q=runs(n,n+86400,600,sky).filter(r=>r[2]===0);if(q.length>1&&t>q[1][0])n+=86400;
+ const span=a=>a.length?a.map(r=>hm(r[0])+' to '+hm(r[1])).join(', '):'None tonight';
+ h.push(['Dark tonight',span(runs(n,n+86400,600,x=>sky(x)===4).filter(r=>r[2]))]);
+ h.push(['Dark, no Moon',span(runs(n,n+86400,600,x=>sky(x)===4&&!up(x)).filter(r=>r[2]&&r[1]-r[0]>300))]);
+ let best=null;for(const p of D.night)if(ok(p)&&(!best||p[1]>best[1])&&sun(p[0])<-12)best=p;
+ if(best)h.push([t>D.n0+43200&&k===0||t>D.n0+86400?'Darkest last night':'Darkest so far',best[1].toFixed(2)+' at '+hm(best[0])]);
+ $('facts').innerHTML=h.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}
+function draw(){const now=clock(),L=D.latest;const good=L&&ok(L),lit=sun(now)>-6;
+ $('now').className=L&&!good?'txt':'';$('now').textContent=!L?'–':good?L[1].toFixed(2):lit?'Too bright to measure':'No reading';$('unit').textContent=L&&!good?(lit?(sky(now)===0?'Readings resume after sunset, '+hm(nextSet(now)):'Readings resume as it gets darker'):'The meter is reporting zero'):'mag/arcsec²';$('unit').style.display=L&&!good?'block':'';age();drawMoon();facts();
+ const n0=D.n0,nr=runs(n0,n0+86400,600,sky).filter(r=>r[2]===0),ss=nr[0][1],sr=nr[nr.length-1][0];
+ document.querySelectorAll('#views button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===range);if(b.dataset.r==='night')b.textContent=now>sr?'Last night':'Tonight'});
+ $('tab').innerHTML='<tr><th>Time<th>mag/arcsec²<th>Meter °C</tr>'+D.points.slice(-15).reverse().map(p=>`<tr><td>${dm(p[0])} ${hm(p[0])}<td>${ok(p)?p[1].toFixed(2):'Too bright'}<td>${p[2].toFixed(1)}</tr>`).join('');
+ const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;$('tip').style.display='none';
+ let a,b;if(range==='night'){a=ss-1200;b=sr+1200}else{b=now;a=now-(range==='live'?10800:range*3600)}
+ P=D.points.filter(p=>ok(p)&&p[0]>=a&&p[0]<=b);G=null;
+ const dark=P.filter(p=>p[1]>=16),clip=!$('day').checked&&range!=='live'&&dark.length>0,v=(clip?dark:P).map(p=>p[1]);
+ let lo=v.length?Math.min(...v):16,hi=v.length?Math.max(...v):22,mid=(lo+hi)/2;if(hi-lo<.3){lo=mid-.15;hi=mid+.15}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+ const l=54,r=14,t=30,bt=58,X=s=>l+(s-a)/(b-a)*(W-l-r),Y=m=>H-bt-(m-lo)/(hi-lo)*(H-t-bt);
+ let s=`<defs><clipPath id="c"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-bt}"/></clipPath></defs><text x="0" y="16">mag/arcsec², darker sky is higher</text>`;
+ for(const q of runs(a,b,600,sky))s+=`<rect x="${X(q[0])}" y="${t}" width="${X(q[1])-X(q[0])+.3}" height="${H-t-bt}" fill="var(--s${q[2]})"/>`;
+ const st=[.05,.1,.2,.5,1,2,5].find(q=>(hi-lo)/q<=7)||10;
+ for(let k=Math.ceil(lo/st);k*st<=hi;k++){const y=Y(k*st);s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--dim)" stroke-opacity=".22"/><text x="${l-8}" y="${y+4}" text-anchor="end">${(k*st).toFixed(st<.1?2:st<1?1:0)}</text>`}
+ const my=H-bt+6;s+=`<rect x="${l}" y="${my}" width="${W-l-r}" height="8" fill="var(--shade)"/><text x="${l-8}" y="${my+9}" text-anchor="end">Moon</text>`;
+ for(const q of runs(a,b,600,up))if(q[2])s+=`<rect x="${X(q[0])}" y="${my}" width="${X(q[1])-X(q[0])}" height="8" fill="var(--moon)"/>`;
+ const xs=[300,600,900,1800,3600,7200,10800,21600,43200,86400].find(q=>(b-a)/q<=Math.max(2,(W-l-r)/80))||172800,o=off(b);
+ for(let q=Math.ceil((a+o)/xs)*xs-o;q<=b;q+=xs){const x=X(q);if(x>l+14&&x<W-r-18)s+=`<line x1="${x}" x2="${x}" y1="${H-bt+14}" y2="${H-bt+19}" stroke="var(--dim)"/><text x="${x}" y="${H-20}" text-anchor="middle">${xs>=86400?dd(q):hm(q)}</text>`}
+ let d='',pv=null;for(const p of P){d+=(pv===null||p[0]-pv>D.gap?'M':'L')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);pv=p[0]}
+ if(range==='night'&&now>a&&now<b)s+=`<line x1="${X(now)}" x2="${X(now)}" y1="${t}" y2="${H-bt}" stroke="var(--dim)" stroke-dasharray="3 4"/><text x="${X(now)}" y="${t-6}" text-anchor="${X(now)>W-60?'end':'middle'}">Now</text>`;
+ s+=`<path d="${d}" clip-path="url(#c)" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const e=P[P.length-1];if(e&&e===D.latest&&e[1]>=lo&&now-e[0]<D.stale*60)s+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="5" fill="var(--line)" stroke="var(--bg)" stroke-width="2"/>`;
+ if(!P.length)s+=`<text x="${(l+W-r)/2}" y="${H/2-20}" text-anchor="middle" style="font-size:${W<560?13:16}px;fill:var(--ink)">${range==='night'?(now<ss?'Tonight’s plot starts at sunset, '+hm(ss):'No readings from this night'):sky(now)===0?'Too bright to measure. Readings resume after sunset, '+hm(nextSet(now)):'No readings in this period'}</text>`;
+ s+=`<g id="h" style="display:none"><line id="hl" y1="${t}" y2="${H-bt}" stroke="var(--ink)"/><circle id="hc" r="5" fill="var(--line)" stroke="var(--bg)" stroke-width="2"/></g>`;
+ svg.innerHTML=s;if(P.length)G={X,Y,a,b,l,r,W,lo}}
+$('svg').onpointermove=e=>{if(!G)return;const x=e.clientX-$('svg').getBoundingClientRect().left,s=G.a+(x-G.l)/(G.W-G.l-G.r)*(G.b-G.a);
+ let i=0,j=P.length-1;while(i<j){const m=(i+j)>>1;P[m][0]<s?i=m+1:j=m}if(i&&s-P[i-1][0]<P[i][0]-s)i--;
+ const p=P[i],px=G.X(p[0]);$('h').style.display='';$('hl').setAttribute('x1',px);$('hl').setAttribute('x2',px);
+ $('hc').style.display=p[1]<G.lo?'none':'';$('hc').setAttribute('cx',px);$('hc').setAttribute('cy',G.Y(p[1]));
+ const T=$('tip');T.innerHTML=`${p[1].toFixed(2)} mag/arcsec²<br>${dm(p[0])}, ${hm(p[0])}<br>Sun ${Math.round(sun(p[0]))||0}°, Moon ${Math.round(moon(p[0]).alt)||0}°`;
+ T.style.display='block';T.style.top='40px';T.style.left=(px+12+T.offsetWidth>G.W?px-T.offsetWidth-12:px+12)+'px'};
+$('svg').onpointerleave=()=>{if($('h'))$('h').style.display='none';$('tip').style.display='none'};
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{range=b.dataset.r;show()});
+$('red').onclick=()=>setRed(!red);
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen';
+if(!document.documentElement.requestFullscreen)$('full').style.display='none';
+$('day').onchange=()=>D&&draw();addEventListener('resize',()=>D&&draw());load();
+(function tick(){setTimeout(()=>{if(!document.hidden)load();tick()},120000)})();setInterval(age,1000);
+</script></body></html>
